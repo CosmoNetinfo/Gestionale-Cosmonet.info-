@@ -8,6 +8,7 @@ const sezioni: { titolo: string; voci: { href: string; label: string; icon: stri
     titolo: "Ogni giorno",
     voci: [
       { href: "/", label: "Panoramica", icon: "◧" },
+      { href: "/cruscotto", label: "Cruscotto", icon: "▦" },
       { href: "/rivedere", label: "Da rivedere", icon: "⚠" },
       { href: "/da-scrivere", label: "Da scrivere", icon: "✐" },
       { href: "/messaggi", label: "Messaggi sito", icon: "✉" },
