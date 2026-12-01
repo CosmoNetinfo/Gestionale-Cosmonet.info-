@@ -62,8 +62,8 @@ Google conserva circa 16 mesi di dati. Un cron giornaliero salva su Supabase i d
 ### Connettore per Claude (MCP)
 
 L'app espone un server MCP su `/api/mcp/<MCP_TOKEN>` (JSON-RPC su HTTP, senza stato).
-Strumenti: `get_overview`, `list_articles`, `articles_to_review`, `get_article` (testo + ricerche reali da Search Console)
-e `mark_reviewed`. **Non modifica WordPress**: le modifiche le propone Claude e le applica un connettore separato.
+Strumenti: `get_overview`, `list_articles`, `articles_to_review`, `get_article` (testo + ricerche reali da Search Console),
+`mark_reviewed` e `plugin_e_temi` (elenco in sola lettura di plugin, temi e snippet). **Non modifica WordPress**: le modifiche le propone Claude e le applica un connettore separato.
 
 ## Come è fatto
 
