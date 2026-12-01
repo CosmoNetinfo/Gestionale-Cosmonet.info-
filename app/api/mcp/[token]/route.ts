@@ -12,6 +12,7 @@ import { revisionImpact, segments, siteQueries } from "@/lib/insights";
 import { getNote, saveNote } from "@/lib/notes";
 import { getNews, getQueue, queueUpsert } from "@/lib/news";
 import { scanBatch } from "@/lib/linkcheck";
+import { getPlugins, getSnippets, getThemes } from "@/lib/plugins";
 import { giaPubblicato, pubblicaOvunque, storicoSocial } from "@/lib/social";
 import { instagramAttivo } from "@/lib/instagram";
 import { facebookAttivita, facebookAttivo, facebookEliminaProgrammato, facebookProgrammati, facebookPubblica, facebookRispondi, romaToUnix } from "@/lib/facebook";
@@ -234,6 +235,12 @@ const TOOLS = [
     },
   },
   {
+    name: "plugin_e_temi",
+    description:
+      "Elenco di plugin (con versione e stato attivo/spento), temi installati (con tema attivo ed eventuale genitore) e snippet di Code Snippets di WordPress. Solo lettura: non attiva, spegne o aggiorna nulla. I dati possono avere fino a 10 minuti di ritardo. Con solo_attivi=true mostra solo plugin e snippet attivi.",
+    inputSchema: { type: "object", properties: { solo_attivi: { type: "boolean", description: "Solo plugin e snippet attivi" } } },
+  },
+  {
     name: "run_diagnostics",
     description:
       "Esegue il controllo Debug del gestionale (variabili, Supabase, Search Console, WordPress, sito, cron, MCP) e restituisce problemi e avvisi con la causa e come sistemarli. Con completo=true misura anche PageSpeed.",
@@ -415,6 +422,19 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       const strategy = args.strategia === "desktop" ? "desktop" : "mobile";
       return await runPagespeed(url, strategy, undefined, args.nuova === true);
     }
+    case "plugin_e_temi": {
+      const [p, t, s] = await Promise.all([getPlugins(), getThemes(), getSnippets()]);
+      const soloAttivi = args.solo_attivi === true;
+      const plugins = p.plugins.filter((x) => !soloAttivi || x.status !== "inactive");
+      return {
+        plugin_installati: p.plugins.length,
+        plugin_attivi: p.plugins.filter((x) => x.status !== "inactive").length,
+        plugin: plugins.map((x) => ({ nome: x.name, file: x.plugin, versione: x.version, stato: x.status, autore: x.author })),
+        temi: t.themes.map((x) => ({ nome: x.name, cartella: x.tema, versione: x.version, stato: x.status, genitore: x.genitore !== x.tema ? x.genitore : null })),
+        snippet: s.snippets.filter((x) => !soloAttivi || x.active).map((x) => ({ id: x.id, nome: x.name, attivo: x.active })),
+        avvisi: [p.note, t.note, s.note].filter(Boolean),
+      };
+    }
     case "run_diagnostics": {
       const r = await runDiagnostics({ origin: null, full: args.completo === true });
       const all = r.checks.filter((c) => c.gruppo !== "Pagine dell'app");
@@ -507,7 +527,7 @@ async function handle(msg: RpcReq): Promise<object | null> {
       return ok({
         protocolVersion: (msg.params?.protocolVersion as string) ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "cosmo-control", version: "1.5.0" },
+        serverInfo: { name: "cosmo-control", version: "1.6.0" },
         instructions:
           "Gestionale personale di Cosmonet.info. Usa get_article per la ricerca approfondita (testo + ricerche reali). Non modificare WordPress: proponi le modifiche a Dany. Per i social: social_history prima, social_publish solo con approvazione esplicita di Dany sul testo esatto.",
       });

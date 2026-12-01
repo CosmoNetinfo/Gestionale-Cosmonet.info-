@@ -63,6 +63,43 @@ export async function getPlugins(): Promise<{ plugins: WpPlugin[]; note?: string
   }
 }
 
+export interface WpTheme {
+  tema: string;
+  name: string;
+  version: string;
+  status: string; // active | inactive
+  /** Cartella del tema genitore: diversa da "tema" solo nei temi figli. */
+  genitore: string;
+}
+
+/** Temi installati (REST API di WordPress: serve un utente con permesso di gestire i temi). */
+export async function getThemes(): Promise<{ themes: WpTheme[]; note?: string }> {
+  const a = auth();
+  if (!a) return { themes: [], note: "WordPress non è collegato: mancano WP_BASE_URL, WP_USER e WP_APP_PASSWORD." };
+  try {
+    const res = await tfetch(`${a.base}/wp-json/wp/v2/themes`, { headers: a.headers, next: { revalidate: 600 } });
+    if (!res.ok) return { themes: [], note: `Temi: WordPress ha risposto con errore ${res.status}.` };
+    const data = (await res.json()) as {
+      stylesheet: string;
+      template: string;
+      version: string;
+      status: string;
+      name?: { raw?: string; rendered?: string };
+    }[];
+    return {
+      themes: data.map((t) => ({
+        tema: t.stylesheet,
+        name: strip(t.name?.raw ?? t.name?.rendered ?? t.stylesheet),
+        version: t.version,
+        status: t.status,
+        genitore: t.template,
+      })),
+    };
+  } catch (e) {
+    return { themes: [], note: (e as Error).message };
+  }
+}
+
 /** Snippet di codice, se è installato il plugin Code Snippets (ha una propria REST API). */
 export async function getSnippets(): Promise<{ snippets: WpSnippet[]; note?: string }> {
   const a = auth();
