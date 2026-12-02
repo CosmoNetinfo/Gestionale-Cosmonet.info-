@@ -45,7 +45,7 @@ export default async function Coda() {
             const list = perGiorno.get(key(d)) ?? [];
             return (
               <li key={key(d)} className="flex items-start gap-4 py-2.5">
-                <span className="w-28 shrink-0 text-muted">
+                <span className="w-20 shrink-0 text-muted sm:w-28">
                   {DAYS[d.getDay()]} {d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })}
                 </span>
                 {list.length === 0 ? (

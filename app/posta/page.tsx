@@ -42,11 +42,11 @@ export default async function Posta({ searchParams }: { searchParams: { c?: stri
           <Card className="mt-5 divide-y divide-line !p-0">
             {r.righe.length === 0 && <div className="p-5 text-sm text-muted">Nessun messaggio.</div>}
             {r.righe.map((m) => (
-              <Link key={m.uid} href={`/posta/${m.uid}${inviata ? "?c=inviata" : ""}`} className="flex items-center gap-4 px-5 py-3 hover:bg-bg">
-                <div className="w-56 shrink-0 truncate text-sm">{m.nonLetta ? <b>{m.da}</b> : m.da}</div>
+              <Link key={m.uid} href={`/posta/${m.uid}${inviata ? "?c=inviata" : ""}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-bg lg:flex-nowrap lg:px-5">
+                <div className="w-full truncate text-sm lg:w-56 lg:shrink-0">{m.nonLetta ? <b>{m.da}</b> : m.da}</div>
                 <div className="min-w-0 flex-1 truncate text-sm">{m.nonLetta ? <b>{m.oggetto}</b> : m.oggetto}</div>
                 {m.nonLetta && <Badge tone="warn">Nuova</Badge>}
-                <div className="w-32 shrink-0 text-right text-xs text-muted">{quando(m.data)}</div>
+                <div className="shrink-0 text-xs text-muted lg:w-32 lg:text-right">{quando(m.data)}</div>
               </Link>
             ))}
           </Card>

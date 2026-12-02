@@ -73,7 +73,7 @@ export default async function Pubblica({ searchParams }: { searchParams: { esito
           <ul className="divide-y divide-line text-sm">
             {items.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="w-32 shrink-0 text-xs text-muted">{new Date(p.created_at).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" })}</span>
+                <span className="shrink-0 text-xs text-muted lg:w-32">{new Date(p.created_at).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" })}</span>
                 <span className="min-w-0 flex-1 truncate">{prima(p.testo)}</span>
                 <span className="flex gap-1.5">
                   {p.canali.map((c) => (

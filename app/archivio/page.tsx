@@ -79,12 +79,12 @@ export default async function Archivio({ searchParams }: { searchParams: { esito
         <Card>
           <ul className="divide-y divide-line text-sm">
             {file.map((f) => (
-              <li key={f.nome} className="flex items-center gap-3 py-2.5">
+              <li key={f.nome} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 lg:flex-nowrap">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.url} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
                 <span className="min-w-0 flex-1 truncate">{f.nome}</span>
-                <span className="w-20 shrink-0 text-right text-xs text-muted">{mb(f.bytes)}</span>
-                <span className="w-32 shrink-0 text-right text-xs text-muted">{f.creato ? new Date(f.creato).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : ""}</span>
+                <span className="shrink-0 text-xs text-muted lg:w-20 lg:text-right">{mb(f.bytes)}</span>
+                <span className="shrink-0 text-xs text-muted lg:w-32 lg:text-right">{f.creato ? new Date(f.creato).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : ""}</span>
                 <ConfermaForm action={elimina} domanda="Cancellare questa immagine?" nome={f.nome}>
                   <button className="rounded-md border border-line px-2.5 py-1 text-xs hover:bg-canvas">Cancella</button>
                 </ConfermaForm>

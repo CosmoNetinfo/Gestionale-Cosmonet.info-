@@ -178,7 +178,7 @@ export default async function Rivedere({
             ))}
           </select>
           <input name="q" defaultValue={q} placeholder="Cerca titolo o ID"
-            className="w-52 rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-primary" />
+            className="w-full rounded-lg sm:w-52 border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-primary" />
           <button type="submit" className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-muted hover:border-primary hover:text-primary">
             Applica
           </button>
@@ -193,13 +193,16 @@ export default async function Rivedere({
         <ul className="grid gap-3">
           {rows.map((r, i) => (
             <li key={r.a.id}>
-              <Card className="flex items-center gap-4 !p-4" >
-                <span className="h-14 w-1.5 shrink-0 rounded-full" style={{ background: r.fascia.color }} aria-hidden />
-                <div className="w-8 shrink-0 text-center text-sm font-semibold text-muted" title="Posizione in classifica">
+              <Card className="flex flex-col gap-3 !p-4 lg:flex-row lg:items-center lg:gap-4">
+                <div className="flex items-center gap-3 lg:contents">
+                <span className="h-8 w-1.5 shrink-0 rounded-full lg:h-14" style={{ background: r.fascia.color }} aria-hidden />
+                <div className="shrink-0 text-center text-sm font-semibold text-muted lg:w-8" title="Posizione in classifica">
                   {i + 1}
                 </div>
+                <div className="lg:hidden"><Badge tone={r.fascia.tone}>{r.fascia.key === "critico" ? "⚠ " : ""}{r.fascia.label}</Badge></div>
+                </div>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/sito/${r.a.id}`} className="block truncate text-[15px] font-semibold hover:text-primary" title={r.a.title}>
+                  <Link href={`/sito/${r.a.id}`} className="block text-[15px] lg:truncate font-semibold hover:text-primary" title={r.a.title}>
                     {r.a.title}
                   </Link>
                   <div className="mt-0.5 text-xs text-muted">
@@ -212,14 +215,14 @@ export default async function Rivedere({
                     ))}
                   </div>
                 </div>
-                <div className="w-44 shrink-0 text-right">
-                  <Badge tone={r.fascia.tone}>
+                <div className="lg:w-44 lg:shrink-0 lg:text-right">
+                  <Badge className="hidden lg:inline-block" tone={r.fascia.tone}>
                     {r.fascia.key === "critico" ? "⚠ " : ""}
                     {r.fascia.label}
                   </Badge>
                   <div className="mt-1 text-xs text-muted">non toccato da {etaLeggibile(r.giorni)}</div>
                 </div>
-                <div className="w-40 shrink-0 text-right text-xs text-muted">
+                <div className="text-xs text-muted lg:w-40 lg:shrink-0 lg:text-right">
                   {r.g ? (
                     <>
                       <div><strong className="text-ink">{r.g.clicks}</strong> click · {r.g.impressions.toLocaleString("it-IT")} impr.</div>
@@ -230,7 +233,7 @@ export default async function Rivedere({
                     <div>—</div>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-col gap-1.5">
+                <div className="flex shrink-0 flex-wrap gap-1.5 lg:flex-col">
                   <CopyButton text={r.a.url} label="🔗 Copia link" />
                   <a href={`https://www.cosmonet.info/wp-admin/post.php?post=${r.a.id}&action=edit`} target="_blank" rel="noreferrer"
                     className="whitespace-nowrap rounded-md border border-line px-2.5 py-1 text-center text-xs font-medium text-muted hover:border-primary hover:text-primary">
