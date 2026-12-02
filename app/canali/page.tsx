@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getChannels } from "@/lib/channels";
 import { Badge, Card, PageHeader } from "@/components/ui";
 
@@ -35,11 +36,16 @@ export default async function Canali() {
               </div>
             ) : null}
             <p className="mt-3 text-sm text-muted">{c.dettaglio}</p>
-            {c.link && (
-              <a href={c.link} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-primary hover:underline">
-                Apri ↗
-              </a>
-            )}
+            {c.link &&
+              (c.link.startsWith("/") ? (
+                <Link href={c.link} className="mt-2 inline-block text-sm text-primary hover:underline">
+                  Apri →
+                </Link>
+              ) : (
+                <a href={c.link} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-primary hover:underline">
+                  Apri ↗
+                </a>
+              ))}
           </Card>
         ))}
       </div>

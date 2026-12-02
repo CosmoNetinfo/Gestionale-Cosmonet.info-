@@ -1,4 +1,5 @@
 import { tfetch } from "./http";
+import { getNewsletter, quando } from "./newsletter";
 /**
  * Canali della community. Si mostra solo ciò che si può misurare in modo ufficiale.
  *  - Discord: invito pubblico (DISCORD_INVITE, solo il codice) → iscritti e online, senza token.
@@ -78,14 +79,32 @@ async function telegram(key: string, nome: string, envChat: string, ricorda: str
   }
 }
 
+async function newsletter(): Promise<ChannelInfo> {
+  const r = await getNewsletter();
+  if (!r.ok) {
+    return { key: "newsletter", nome: "Newsletter", stato: r.aggiorna ? "non-collegato" : "errore", dettaglio: r.nota, link: "/newsletter" };
+  }
+  const s = r.stato;
+  return {
+    key: "newsletter",
+    nome: "Newsletter",
+    stato: "ok",
+    iscritti: s.iscritti.confermati,
+    dettaglio: s.automatico ? `Prossimo invio: ${quando(s.prossimo)}` : "Invio automatico spento",
+    link: "/newsletter",
+  };
+}
+
 export async function getChannels(): Promise<ChannelInfo[]> {
-  const [d, tg, tc] = await Promise.all([
+  const [d, tg, tc, nl] = await Promise.all([
     discord(),
     telegram("telegram-gruppo", "Telegram — gruppo community", "TELEGRAM_COMMUNITY_CHAT_ID", "del gruppo della community"),
     telegram("telegram-canale", "Telegram — canale", "TELEGRAM_CHANNEL_CHAT_ID", "del canale"),
+    newsletter(),
   ]);
   return [
     d,
+    nl,
     tg,
     tc,
     {

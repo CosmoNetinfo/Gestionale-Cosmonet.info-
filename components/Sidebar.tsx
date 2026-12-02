@@ -47,6 +47,7 @@ const sezioni: { titolo: string; voci: { href: string; label: string; icon: stri
       { href: "/facebook", label: "Facebook", icon: "f" },
       { href: "/facebook/attivita", label: "Commenti FB", icon: "💬" },
       { href: "/discord", label: "Discord", icon: "d" },
+      { href: "/newsletter", label: "Newsletter", icon: "✉" },
       { href: "/canali", label: "Canali", icon: "☰" },
     ],
   },

@@ -41,7 +41,8 @@ e un avviso giallo.
 | **Indicizzazione** | Stato di indicizzazione degli ultimi articoli secondo Google e salute delle sitemap. |
 | **Coda** | Articoli programmati, bozze, prossimi 14 giorni con i giorni vuoti e ritmo di pubblicazione. |
 | **Cosmo Memo** | La memoria esterna in sola lettura: progetti (collegati alla loro repository), attività, modifiche recenti. |
-| **Canali** | Iscritti di Discord e Telegram. |
+| **Newsletter** | Iscritti, prossimo invio e esito dell'ultimo invio della newsletter settimanale (plugin CosmoNewsletter sul sito). Sola lettura. |
+| **Canali** | Iscritti di Discord, Telegram e newsletter. |
 | **Impostazioni** | Stato di ogni collegamento e regole di revisione. |
 
 ### La regola di revisione
@@ -63,7 +64,7 @@ Google conserva circa 16 mesi di dati. Un cron giornaliero salva su Supabase i d
 
 L'app espone un server MCP su `/api/mcp/<MCP_TOKEN>` (JSON-RPC su HTTP, senza stato).
 Strumenti: `get_overview`, `list_articles`, `articles_to_review`, `get_article` (testo + ricerche reali da Search Console),
-`mark_reviewed` e `plugin_e_temi` (elenco in sola lettura di plugin, temi e snippet). **Non modifica WordPress**: le modifiche le propone Claude e le applica un connettore separato.
+`mark_reviewed`, `plugin_e_temi` (elenco in sola lettura di plugin, temi e snippet) e `newsletter_stato` (iscritti, prossimo invio, esito dell'ultimo invio; richiede CosmoNewsletter 1.1.0 o successiva sul sito). **Non modifica WordPress**: le modifiche le propone Claude e le applica un connettore separato.
 
 ## Come è fatto
 

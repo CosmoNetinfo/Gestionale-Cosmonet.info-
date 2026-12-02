@@ -21,6 +21,7 @@ import { discordForum, discordPubblicaAttivo } from "@/lib/discord";
 import { elencaPosta, leggiMail, postaAttiva } from "@/lib/posta";
 import { leggiMessaggi, messaggiAttivi } from "@/lib/messaggi";
 import { inviaRisposta } from "@/lib/invio";
+import { getNewsletter, nomeGiorno, quando, segnalazioni } from "@/lib/newsletter";
 import { STATO_LABEL } from "@/lib/types";
 import type { Article } from "@/lib/types";
 
@@ -241,6 +242,12 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { solo_attivi: { type: "boolean", description: "Solo plugin e snippet attivi" } } },
   },
   {
+    name: "newsletter_stato",
+    description:
+      "Stato della newsletter settimanale di Cosmonet (plugin CosmoNewsletter): iscritti confermati, in attesa e disiscritti, nuovi iscritti, se l'invio automatico è attivo e quando parte il prossimo, esito dell'ultimo invio (inviate, non riuscite, ultimo errore) e cosa c'è da controllare. Solo lettura: non invia nulla.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
     name: "run_diagnostics",
     description:
       "Esegue il controllo Debug del gestionale (variabili, Supabase, Search Console, WordPress, sito, cron, MCP) e restituisce problemi e avvisi con la causa e come sistemarli. Con completo=true misura anche PageSpeed.",
@@ -435,6 +442,25 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
         avvisi: [p.note, t.note, s.note].filter(Boolean),
       };
     }
+    case "newsletter_stato": {
+      const r = await getNewsletter();
+      if (!r.ok) return { collegata: false, avviso: r.nota };
+      const st = r.stato;
+      return {
+        collegata: true,
+        versione_plugin: st.versione,
+        invio_automatico: st.automatico,
+        programma: `ogni ${nomeGiorno(st.giorno)} alle ${String(st.ora).padStart(2, "0")}:00`,
+        prossimo_invio: st.prossimo ? quando(st.prossimo) : null,
+        iscritti: st.iscritti,
+        ultimo_invio: st.ultimo_invio
+          ? { ...st.ultimo_invio, avviato: quando(st.ultimo_invio.avviato), finito: quando(st.ultimo_invio.finito) }
+          : null,
+        ultimo_tentativo_saltato: st.ultima_nota ? { quando: quando(st.ultima_nota.quando), motivo: st.ultima_nota.testo } : null,
+        da_controllare: segnalazioni(st).map((x) => x.testo),
+        gestione: st.link_admin,
+      };
+    }
     case "run_diagnostics": {
       const r = await runDiagnostics({ origin: null, full: args.completo === true });
       const all = r.checks.filter((c) => c.gruppo !== "Pagine dell'app");
@@ -527,7 +553,7 @@ async function handle(msg: RpcReq): Promise<object | null> {
       return ok({
         protocolVersion: (msg.params?.protocolVersion as string) ?? "2025-03-26",
         capabilities: { tools: {} },
-        serverInfo: { name: "cosmo-control", version: "1.6.0" },
+        serverInfo: { name: "cosmo-control", version: "1.7.0" },
         instructions:
           "Gestionale personale di Cosmonet.info. Usa get_article per la ricerca approfondita (testo + ricerche reali). Non modificare WordPress: proponi le modifiche a Dany. Per i social: social_history prima, social_publish solo con approvazione esplicita di Dany sul testo esatto.",
       });

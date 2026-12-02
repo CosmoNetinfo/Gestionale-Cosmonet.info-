@@ -4,6 +4,7 @@ import tls from "node:tls";
 import { getAccessToken, gscEndDate, inspectUrl, listSitemaps } from "./gsc";
 import { loadArticles } from "./articles";
 import { getMemoSummary } from "./memo";
+import { getNewsletter, quando, segnalazioni } from "./newsletter";
 import { runPagespeed } from "./pagespeed";
 
 /**
@@ -348,6 +349,16 @@ async function wordpressChecks(): Promise<Check[]> {
       return ok
         ? { esito: "ok", dettaglio: "i campi SEO di Yoast sono visibili: la pagina «Modifica SEO e stato» può leggerli e scriverli" }
         : { esito: "warn", dettaglio: "WordPress non espone i campi Yoast alla REST API: titolo, stato e data si modificano, i campi SEO no", fix: "Dimmelo: ti preparo il piccolo snippet da aggiungere al sito per esporli." };
+    }),
+    run(G, "Newsletter (CosmoNewsletter)", async () => {
+      const r = await getNewsletter();
+      if (!r.ok) return { esito: "warn", dettaglio: r.nota, fix: r.aggiorna ? "Carica CosmoNewsletter 1.1.0 (o successiva) da Plugin → Aggiungi plugin → Carica plugin." : undefined };
+      const s = r.stato;
+      const av = segnalazioni(s);
+      const dett = `${s.iscritti.confermati} iscritti confermati, ${s.automatico ? `prossimo invio ${quando(s.prossimo)}` : "invio automatico spento"}`;
+      if (av.some((a) => a.gravita === "fail")) return { esito: "fail", dettaglio: `${dett} — ${av.map((a) => a.testo).join(" ")}`, fix: "Apri la pagina Newsletter di Cosmo Control e, se serve, CosmoNewsletter in WordPress → Invio." };
+      if (av.length > 0) return { esito: "warn", dettaglio: `${dett} — ${av.map((a) => a.testo).join(" ")}` };
+      return { esito: "ok", dettaglio: dett };
     }),
     run(G, "Articoli + revisioni (pipeline completa)", async () => {
       const r = await loadArticles();
